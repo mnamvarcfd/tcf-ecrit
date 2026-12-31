@@ -45,7 +45,7 @@ export function HomeView() {
 
   return (
     <>
-      <PageHead title="Écrire" lead="Consigne, zone de saisie, chrono et compteur de mots. Rien d’autre, comme le jour de l’examen." />
+      <PageHead title="Simulation" lead="Consigne, zone de saisie, chrono et compteur de mots. Rien d’autre, comme le jour de l’examen." />
 
       <OwnTopics />
 

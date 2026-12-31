@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './ai/settings.ts';
 import { taskById } from './domain/bank.ts';
 import { parseCustomTask } from './domain/custom.ts';
+import { parseSheet, type Sheet } from './domain/sheet.ts';
 import { type Draft, TASK_TYPES, type TextRecord } from './domain/types.ts';
 import { parseTexts, type ReviewPatch } from './domain/validate.ts';
 
@@ -10,13 +11,14 @@ import { parseTexts, type ReviewPatch } from './domain/validate.ts';
  * plus a rescue copy of texts that could not be read (`TEXTS_BACKUP`).
  * The API key sits apart from the texts so that an export can never contain it.
  */
-const KEYS = { texts: 'tcf-ecrit:texts', draft: 'tcf-ecrit:draft', settings: 'tcf-ecrit:settings' } as const;
+const KEYS = { texts: 'tcf-ecrit:texts', draft: 'tcf-ecrit:draft', sheet: 'tcf-ecrit:sheet', settings: 'tcf-ecrit:settings' } as const;
 /** Raw copy of stored texts that could not be read in full, kept so nothing is lost for good. */
 const TEXTS_BACKUP = 'tcf-ecrit:texts.backup';
 
 export interface State {
   texts: TextRecord[];
   draft: Draft | null;
+  sheet: Sheet;
   settings: Settings;
 }
 
@@ -109,6 +111,7 @@ function load(): State {
   return {
     texts: loadTexts(),
     draft: parseDraft(read(KEYS.draft)),
+    sheet: parseSheet(read(KEYS.sheet)),
     settings: parseSettings(read(KEYS.settings)),
   };
 }
@@ -149,6 +152,7 @@ export const useStore = (): State => useSyncExternalStore(subscribe, () => state
 /** Every mutation returns `false` when the data could not be stored. */
 export const store = {
   get: (): State => state,
+  setSheet: (sheet: Sheet) => commit('sheet', sheet),
   setDraft: (draft: Draft | null) => commit('draft', draft),
   updateDraft: (fn: (draft: Draft) => Draft) => (state.draft ? commit('draft', fn(state.draft)) : false),
   /** Saves finished texts and closes the session in progress. */
@@ -183,7 +187,7 @@ export const store = {
   },
   setSettings: (settings: Settings) => commit('settings', settings),
   /** Removes texts and their rescue copy, the session in progress and the API key. */
-  clear: () => purgeBackup() && commit('texts', []) && commit('draft', null) && commit('settings', DEFAULT_SETTINGS),
+  clear: () => purgeBackup() && commit('texts', []) && commit('draft', null) && commit('sheet', parseSheet(null)) && commit('settings', DEFAULT_SETTINGS),
 };
 
 export const STORAGE_FAILED = 'Le navigateur refuse d’enregistrer (stockage plein ou navigation privée).';

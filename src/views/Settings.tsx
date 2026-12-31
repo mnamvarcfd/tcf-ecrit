@@ -167,7 +167,7 @@ function DataSection() {
         <footer>
           <ConfirmButton
             label="Tout effacer"
-            question="Effacer les textes, la session en cours et la clé API ?"
+            question="Effacer les textes, les sujets, la session en cours et la clé API ?"
             confirmLabel="Tout effacer"
             onConfirm={() => toast(store.clear() ? 'Données effacées' : STORAGE_FAILED)}
           />

@@ -10,13 +10,15 @@ import { Finished, type FinishedSession } from './views/editor/Finished.tsx';
 import { GuideView } from './views/Guide.tsx';
 import { HomeView } from './views/Home.tsx';
 import { SettingsView } from './views/Settings.tsx';
+import { SheetView } from './views/Sheet.tsx';
 import { TextsView } from './views/Texts.tsx';
 
-const ROUTES = ['ecrire', 'textes', 'erreurs', 'conseils', 'reglages'] as const;
+const ROUTES = ['ecrire', 'simulation', 'textes', 'erreurs', 'conseils', 'reglages'] as const;
 type Route = (typeof ROUTES)[number];
 
 const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: 'ecrire', label: 'Écrire', icon: 'pen' },
+  { route: 'simulation', label: 'Simulation', icon: 'clock' },
   { route: 'textes', label: 'Mes textes', icon: 'texts' },
   { route: 'erreurs', label: 'Erreurs', icon: 'alert' },
   { route: 'conseils', label: 'Conseils', icon: 'book' },
@@ -46,6 +48,15 @@ export function App() {
   const scores = texts.flatMap((t) => (t.review?.score == null ? [] : [t.review.score]));
   const average = scores.length ? scoreText(Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10) : null;
   const errorCount = texts.reduce((sum, t) => sum + (t.review?.errors.length ?? 0), 0);
+
+  // The writing page stands alone. A simulation in progress still takes over the screen.
+  if (route === 'ecrire' && !draft && !finished)
+    return (
+      <>
+        <SheetView />
+        <Toaster />
+      </>
+    );
 
   return (
     <>
@@ -81,7 +92,7 @@ export function App() {
           </div>
         </aside>
         <main className="main">
-          {route === 'ecrire' && <HomeView />}
+          {route === 'simulation' && <HomeView />}
           {route === 'textes' && <TextsView />}
           {route === 'erreurs' && <ErrorsView />}
           {route === 'conseils' && <GuideView />}

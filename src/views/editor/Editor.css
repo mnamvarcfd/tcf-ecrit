@@ -303,3 +303,15 @@
 .exam-task blockquote {
   white-space: pre-line;
 }
+
+/* Writing page */
+.sheet-body {
+  padding-top: 20px;
+}
+
+.exam-clock .link {
+  margin-left: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}

@@ -24,7 +24,7 @@ export interface WordStatus {
   parts: [number, number] | null;
 }
 
-export function wordStatus(text: string, task: WritingTask): WordStatus {
+export function wordStatus(text: string, task: Pick<WritingTask, 'type' | 'minWords' | 'maxWords'>): WordStatus {
   const words = countWords(text);
   const [first, second] = splitParts(text);
   return {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The app opens on a plain writing page: paste the question on the left, write on the right. Copy, paste and undo work, the clock is optional and nothing locks. The simulation moved to `#/simulation`.
 - Own topics: paste the subject of one, two or three tasks and write on them. They are saved with the texts, in the browser only.
 
 ## 0.1.0

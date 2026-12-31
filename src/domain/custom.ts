@@ -1,7 +1,7 @@
 import { T3_PARTS, type TaskType, type WritingTask } from './types.ts';
 
 /** Official word limits and recommended time for a pasted topic. */
-const RULES: Record<TaskType, Pick<WritingTask, 'minWords' | 'maxWords' | 'minutes'>> = {
+export const TASK_RULES: Record<TaskType, Pick<WritingTask, 'minWords' | 'maxWords' | 'minutes'>> = {
   T1: { minWords: 60, maxWords: 120, minutes: 10 },
   T2: { minWords: 120, maxWords: 150, minutes: 20 },
   T3: { minWords: 120, maxWords: 180, minutes: 30 },
@@ -35,7 +35,7 @@ export function customTask(type: TaskType, pasted: string, id: string): WritingT
     // Topics are often published as a subject and two documents, without the instruction.
     if (!/\b40\b/.test(prompt)) prompt = [prompt, T3_INSTRUCTION].filter(Boolean).join('\n\n');
   }
-  return { id, type, title: titleOf(prompt), prompt, documents, ...RULES[type], custom: true };
+  return { id, type, title: titleOf(prompt), prompt, documents, ...TASK_RULES[type], custom: true };
 }
 
 /** Reads a pasted topic saved with a text or a draft. `null` when it is absent or damaged. */
@@ -49,7 +49,7 @@ export function parseCustomTask(raw: unknown, type: TaskType, id: string): Writi
     title: typeof title === 'string' && title.trim() ? title : titleOf(prompt),
     prompt,
     documents: Array.isArray(documents) ? documents.filter((d): d is string => typeof d === 'string' && d.trim() !== '') : [],
-    ...RULES[type],
+    ...TASK_RULES[type],
     custom: true,
   };
 }

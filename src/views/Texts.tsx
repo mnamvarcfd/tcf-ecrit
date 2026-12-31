@@ -34,7 +34,7 @@ export function TextsView() {
 
       {!sessions.length && (
         <Empty title="Pas encore de textes">
-          <a href="#/ecrire">Écris le premier</a> : il apparaîtra ici.
+          <a href="#/simulation">Écris le premier</a> : il apparaîtra ici.
         </Empty>
       )}
 

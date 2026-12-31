@@ -8,6 +8,7 @@ import { STORAGE_FAILED, store } from '../../store.ts';
 import { copy } from '../../ui/browser.ts';
 import { toast } from '../../ui/toast.tsx';
 import type { FinishedSession } from './Finished.tsx';
+import { SIGNS } from './signs.ts';
 import './Editor.css';
 
 /**
@@ -25,8 +26,6 @@ const BLOCKED_INPUT = new Set([
   'deleteByDrag',
 ]);
 const BLOCKED_SHORTCUTS = new Set(['z', 'y', 'c', 'x', 'v']);
-
-const SIGNS = ['à', 'â', 'ç', 'é', 'è', 'ê', 'ë', 'î', 'ï', 'ô', 'ù', 'û', 'ü', 'œ', 'æ', '«', '»', '’', '–'];
 
 const prevent = (event: { preventDefault: () => void }) => event.preventDefault();
 
