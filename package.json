@@ -1,13 +1,13 @@
 {
   "name": "tcf-ecrit",
-  "version": "0.1.0",
-  "description": "Timed writing simulator for the TCF Canada expression écrite, with AI review through your own API key.",
+  "version": "0.2.0",
+  "description": "One page to practise the TCF Canada expression écrite: question, answer, clock and word counter.",
   "license": "MIT",
   "private": true,
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ignsm/tcf-ecrit.git"
+    "url": "git+https://github.com/mnamvarcfd/tcf-ecrit.git"
   },
   "scripts": {
     "dev": "vite",
@@ -23,10 +23,8 @@
     "node": ">=22.18"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/source-serif-4": "^6.0.2",
-    "@phosphor-icons/react": "^2.1.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

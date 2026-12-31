@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { editPart, emptySheet, parseSheet, sheetLeft } from '../src/domain/sheet.ts';
+import { editPart, emptySheet, parseSheet, secondsLeft } from '../src/domain/sheet.ts';
 
 test('an edit only touches the open task', () => {
   const sheet = editPart({ ...emptySheet(), active: 'T2' }, { question: 'Q', text: 'R' });
@@ -17,6 +17,6 @@ test('a damaged sheet keeps what can be read', () => {
 
 test('the clock counts down from 60 minutes and stops at zero', () => {
   const start = '2026-01-05T10:00:00Z';
-  const at = (min: number) => sheetLeft({ ...emptySheet(), startedAt: start }, Date.parse(start) + min * 60_000);
-  assert.deepEqual([sheetLeft(emptySheet(), 0), at(0), at(15), at(90)], [3600, 3600, 2700, 0]);
+  const at = (min: number) => secondsLeft({ ...emptySheet(), startedAt: start }, Date.parse(start) + min * 60_000);
+  assert.deepEqual([secondsLeft(emptySheet(), 0), at(0), at(15), at(90)], [3600, 3600, 2700, 0]);
 });

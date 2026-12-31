@@ -1,19 +1,15 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
-/**
- * The page handles an API key, so the production build only runs its own scripts.
- * Requests are limited to https and to this machine: the provider address is the user's choice,
- * so it cannot be narrowed further here.
- * Left out in development, where Vite needs inline scripts.
- */
+/** The page needs nothing from outside: the production build only loads its own files.
+ * Left out in development, where Vite needs inline scripts. */
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data:",
-  'connect-src https: http://localhost:* http://127.0.0.1:*',
+  "connect-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');

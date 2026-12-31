@@ -1,118 +1,142 @@
-import { useEffect, useState } from 'react';
-import { count, scoreText } from './domain/format.ts';
-import { REPOSITORY } from './domain/types.ts';
-import { useStore } from './store.ts';
-import { Icon, type IconName } from './ui/Icon.tsx';
-import { Toaster } from './ui/toast.tsx';
-import { ErrorsView } from './views/Errors.tsx';
-import { Editor } from './views/editor/Editor.tsx';
-import { Finished, type FinishedSession } from './views/editor/Finished.tsx';
-import { GuideView } from './views/Guide.tsx';
-import { HomeView } from './views/Home.tsx';
-import { SettingsView } from './views/Settings.tsx';
-import { SheetView } from './views/Sheet.tsx';
-import { TextsView } from './views/Texts.tsx';
+import { useEffect, useRef, useState } from 'react';
+import { clock, editPart, emptySheet, type Sheet, secondsLeft, TASK_TYPES } from './domain/sheet.ts';
+import { countWords, LIMITS, wordState } from './domain/words.ts';
+import { loadSheet, oldTexts, SHEET_KEY, saveSheet } from './storage.ts';
 
-const ROUTES = ['ecrire', 'simulation', 'textes', 'erreurs', 'conseils', 'reglages'] as const;
-type Route = (typeof ROUTES)[number];
+/** French characters, as on the exam computer. */
+const SIGNS = ['à', 'â', 'ç', 'é', 'è', 'ê', 'ë', 'î', 'ï', 'ô', 'ù', 'û', 'ü', 'œ', 'æ', '«', '»', '’', '–'];
 
-const NAV: { route: Route; label: string; icon: IconName }[] = [
-  { route: 'ecrire', label: 'Écrire', icon: 'pen' },
-  { route: 'simulation', label: 'Simulation', icon: 'clock' },
-  { route: 'textes', label: 'Mes textes', icon: 'texts' },
-  { route: 'erreurs', label: 'Erreurs', icon: 'alert' },
-  { route: 'conseils', label: 'Conseils', icon: 'book' },
-  { route: 'reglages', label: 'Réglages', icon: 'gear' },
-];
-
-const parseHash = (hash: string): Route => ROUTES.find((r) => r === hash.replace(/^#\/?/, '')) ?? 'ecrire';
-
-function useRoute(): Route {
-  const [route, setRoute] = useState(() => parseHash(location.hash));
-  useEffect(() => {
-    const onHash = () => {
-      setRoute(parseHash(location.hash));
-      window.scrollTo({ top: 0 });
-    };
-    addEventListener('hashchange', onHash);
-    return () => removeEventListener('hashchange', onHash);
-  }, []);
-  return route;
-}
-
+/** The question on the left, the answer on the right, a clock on top. */
 export function App() {
-  const { texts, draft } = useStore();
-  const route = useRoute();
-  const [finished, setFinished] = useState<FinishedSession | null>(null);
+  const [sheet, setSheet] = useState(loadSheet);
+  const [saved, setSaved] = useState(true);
+  const [asking, setAsking] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [old] = useState(oldTexts);
+  const field = useRef<HTMLTextAreaElement>(null);
 
-  const scores = texts.flatMap((t) => (t.review?.score == null ? [] : [t.review.score]));
-  const average = scores.length ? scoreText(Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10) : null;
-  const errorCount = texts.reduce((sum, t) => sum + (t.review?.errors.length ?? 0), 0);
+  const type = sheet.active;
+  const part = sheet.parts[type];
+  const words = countWords(part.text);
+  const running = sheet.startedAt !== null;
+  const left = secondsLeft(sheet, now);
 
-  // The writing page stands alone. A simulation in progress still takes over the screen.
-  if (route === 'ecrire' && !draft && !finished)
-    return (
-      <>
-        <SheetView />
-        <Toaster />
-      </>
-    );
+  const update = (next: Sheet) => {
+    setSheet(next);
+    setSaved(saveSheet(next));
+  };
+
+  useEffect(() => {
+    if (!running) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [running]);
+
+  // Another tab changed the sheet: follow it, so the two never overwrite each other.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SHEET_KEY || event.key === null) setSheet(loadSheet());
+    };
+    addEventListener('storage', onStorage);
+    return () => removeEventListener('storage', onStorage);
+  }, []);
+
+  const insertSign = (sign: string) => {
+    field.current?.focus();
+    // Deprecated, but the only way to insert text that Ctrl+Z can undo.
+    document.execCommand('insertText', false, sign);
+  };
 
   return (
-    <>
-      <div className="shell">
-        <aside className="sidebar">
-          <a className="brand" href="#/ecrire">
-            <span className="brand-mark" aria-hidden="true">
-              É
-            </span>
-            <span>
-              <strong>TCF Écrit</strong>
-              <small>TCF Canada</small>
-            </span>
-          </a>
-          <nav className="nav" aria-label="Sections">
-            {NAV.map((n) => (
-              <a key={n.route} href={`#/${n.route}`} className={route === n.route ? 'active' : ''} aria-current={route === n.route ? 'page' : undefined}>
-                <Icon name={n.icon} size={20} fill={route === n.route} />
-                <span>{n.label}</span>
-                {n.route === 'erreurs' && errorCount > 0 && <em>{errorCount}</em>}
-              </a>
-            ))}
-          </nav>
-          <div className="sidebar-foot">
-            <div className="foot-row">
-              <span>{count(texts.length, 'texte', 'textes')}</span>
-              <strong>{average ?? '—'}</strong>
-            </div>
-            <a className="foot-link" href={REPOSITORY} target="_blank" rel="noreferrer">
-              <Icon name="github" size={16} />
-              Code source
+    <div className="page">
+      <header>
+        <div className="tabs" role="tablist" aria-label="Tâches">
+          {TASK_TYPES.map((t, i) => (
+            <button key={t} type="button" role="tab" aria-selected={t === type} onClick={() => update({ ...sheet, active: t })}>
+              Tâche {i + 1}
+            </button>
+          ))}
+        </div>
+        <div className={running && left <= 300 ? 'clock low' : 'clock'}>
+          <span role="timer">{clock(left)}</span>
+          <button type="button" className="link" onClick={() => update({ ...sheet, startedAt: running ? null : new Date().toISOString() })}>
+            {running ? 'Remettre à zéro' : 'Démarrer'}
+          </button>
+        </div>
+        <div className="actions">
+          {old && (
+            <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(old)}`} download="anciens-textes.txt">
+              Anciens textes
             </a>
-          </div>
-        </aside>
-        <main className="main">
-          {route === 'simulation' && <HomeView />}
-          {route === 'textes' && <TextsView />}
-          {route === 'erreurs' && <ErrorsView />}
-          {route === 'conseils' && <GuideView />}
-          {route === 'reglages' && <SettingsView />}
-        </main>
-      </div>
-      {draft ? (
-        <Editor draft={draft} onFinished={setFinished} />
-      ) : (
-        finished && (
-          <Finished
-            session={finished}
-            onClose={() => {
-              setFinished(null);
-              location.hash = '/textes';
-            }}
-          />
-        )
+          )}
+          {asking ? (
+            <>
+              <button
+                type="button"
+                className="link danger"
+                onClick={() => {
+                  update(emptySheet());
+                  setAsking(false);
+                }}
+              >
+                Oui, tout effacer
+              </button>
+              <button type="button" className="link" onClick={() => setAsking(false)}>
+                Annuler
+              </button>
+            </>
+          ) : (
+            <button type="button" className="link" onClick={() => setAsking(true)}>
+              Tout effacer
+            </button>
+          )}
+        </div>
+      </header>
+
+      {!saved && (
+        <p className="warning" role="alert">
+          Le navigateur refuse d’enregistrer : copie ton texte avant de fermer la page.
+        </p>
       )}
-      <Toaster />
-    </>
+
+      <main>
+        <section>
+          <textarea
+            key={type}
+            value={part.question}
+            onChange={(e) => update(editPart(sheet, { question: e.target.value }))}
+            placeholder="Colle le sujet ici"
+            spellCheck={false}
+            aria-label="Sujet"
+          />
+        </section>
+        <section>
+          <div className="signs" role="toolbar" aria-label="Caractères spéciaux">
+            {SIGNS.map((sign) => (
+              // onMouseDown is prevented so the click does not take the focus out of the text.
+              <button key={sign} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insertSign(sign)}>
+                {sign}
+              </button>
+            ))}
+          </div>
+          <textarea
+            ref={field}
+            key={type}
+            value={part.text}
+            onChange={(e) => update(editPart(sheet, { text: e.target.value }))}
+            placeholder="Écris ici"
+            spellCheck={false}
+            autoCorrect="off"
+            autoCapitalize="off"
+            autoComplete="off"
+            aria-label="Texte de ta réponse"
+          />
+          <footer className={wordState(words, type)}>
+            {words} / {LIMITS[type].min}–{LIMITS[type].max} mots
+          </footer>
+        </section>
+      </main>
+    </div>
   );
 }
