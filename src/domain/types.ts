@@ -29,6 +29,8 @@ export interface WritingTask {
   maxWords: number;
   /** Recommended time. The exam only limits the total. */
   minutes: number;
+  /** Pasted by the user: not in the bank, so it is saved along with the draft and the text. */
+  custom?: true;
 }
 
 export const ERROR_KINDS = ['grammaire', 'orthographe', 'lexique', 'syntaxe', 'ponctuation', 'registre'] as const;
@@ -59,6 +61,8 @@ export interface TextRecord {
   id: string;
   sessionId: string;
   taskId: string;
+  /** The topic itself, when it was pasted by the user. */
+  task?: WritingTask;
   type: TaskType;
   mode: SessionMode;
   startedAt: string;
@@ -86,5 +90,5 @@ export interface Draft {
   active: number;
   /** When the open task was opened: used to time each task. */
   activeSince: string;
-  parts: { taskId: string; text: string; seconds: number }[];
+  parts: { taskId: string; task?: WritingTask; text: string; seconds: number }[];
 }

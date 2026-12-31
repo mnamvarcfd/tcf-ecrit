@@ -1,3 +1,4 @@
+import { parseCustomTask } from './custom.ts';
 import { isoDate } from './format.ts';
 import { ERROR_KINDS, type Review, type ReviewError, TASK_TYPES, type TextRecord } from './types.ts';
 import { countWords } from './words.ts';
@@ -160,11 +161,13 @@ function parseText(raw: unknown, at: string, problems: string[]): TextRecord | n
     return null;
   }
   const body = raw.text as string;
+  const task = parseCustomTask(raw.task, type, text(raw.taskId));
   const seconds = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? Math.round(x) : 0);
   return {
     id,
     sessionId: text(raw.sessionId) || id,
     taskId: text(raw.taskId),
+    ...(task && { task }),
     type,
     mode: raw.mode === 'single' ? 'single' : 'exam',
     startedAt: raw.startedAt as string,

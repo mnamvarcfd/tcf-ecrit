@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { taskById } from '../domain/bank.ts';
+import { taskOf } from '../domain/bank.ts';
 import { count, dateText, minutesText, nclc, scoreText } from '../domain/format.ts';
 import { TASK_LABEL, type TextRecord } from '../domain/types.ts';
 import { inRange } from '../domain/words.ts';
@@ -53,7 +53,7 @@ function Session({ texts, onReview }: { texts: TextRecord[]; onReview: (record: 
   return (
     <section className="group">
       <h2>
-        {dateText(first.startedAt)} · {first.mode === 'exam' ? 'examen complet' : 'une tâche'}
+        {dateText(first.startedAt)} · {first.mode === 'exam' ? 'examen complet' : count(texts.length, 'tâche', 'tâches')}
         <span>
           {minutesText(total)}
           {first.limitSeconds === null ? ' · sans chrono' : ` sur ${minutesText(first.limitSeconds)}`}
@@ -71,7 +71,7 @@ function Session({ texts, onReview }: { texts: TextRecord[]; onReview: (record: 
 
 function TextRow({ record, onReview }: { record: TextRecord; onReview: () => void }) {
   const [open, setOpen] = useState(false);
-  const task = taskById(record.taskId);
+  const task = taskOf(record);
   const late = record.recommendedSeconds > 0 && record.spentSeconds > record.recommendedSeconds;
   const { review } = record;
   const level = review?.score == null ? null : nclc(review.score);
@@ -94,6 +94,7 @@ function TextRow({ record, onReview }: { record: TextRecord; onReview: () => voi
           {task && (
             <p className="text-prompt" lang="fr">
               {task.prompt}
+              {record.task?.documents.map((d, i) => `\n\nDocument ${i + 1} : ${d}`)}
             </p>
           )}
           <pre lang="fr">{record.text.trim() || '(vide)'}</pre>

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Own topics: paste the subject of one, two or three tasks and write on them. They are saved with the texts, in the browser only.
+
 ## 0.1.0
 
 - Exam editor: 60-minute simulation, or a single task chosen from the list or drawn at random, with a time limit of your choice or none. Word counter by the official rule, French character bar, no clipboard, undo or spellcheck.

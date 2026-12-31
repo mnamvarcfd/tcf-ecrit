@@ -1,4 +1,4 @@
-import { taskById } from '../../domain/bank.ts';
+import { taskOf } from '../../domain/bank.ts';
 import { count, minutesText } from '../../domain/format.ts';
 import { TASK_LABEL } from '../../domain/types.ts';
 import { inRange } from '../../domain/words.ts';
@@ -23,7 +23,7 @@ export function Finished({ session, onClose }: { session: FinishedSession; onClo
         </p>
         <ul className="card rows">
           {texts.map((t) => {
-            const task = taskById(t.taskId);
+            const task = taskOf(t);
             return (
               <li key={t.id} className="done-row">
                 <span className="tag">{TASK_LABEL[t.type]}</span>

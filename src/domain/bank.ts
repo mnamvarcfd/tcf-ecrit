@@ -30,3 +30,6 @@ export type BankTask = WritingTask & { source: keyof typeof SOURCES; combination
 export const TASKS: BankTask[] = [...(adaptations as BankTask[]), ...raw.map((task) => ({ ...(task as WritingTask), source: 'project' as const }))];
 
 export const taskById = (id: string) => TASKS.find((t) => t.id === id);
+
+/** The task of a text or a draft part: the pasted topic saved with it, or the one in the bank. */
+export const taskOf = (item: { taskId: string; task?: WritingTask }): (WritingTask & Partial<BankTask>) | undefined => item.task ?? taskById(item.taskId);

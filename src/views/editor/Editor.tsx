@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { SOURCES, taskById } from '../../domain/bank.ts';
+import { SOURCES, taskOf } from '../../domain/bank.ts';
 import { clock, minutesText } from '../../domain/format.ts';
 import { endsAt, finishDraft, pacing, setText, spentSeconds, switchTask } from '../../domain/session.ts';
 import { type Draft, T3_PARTS, TASK_LABEL } from '../../domain/types.ts';
@@ -69,7 +69,7 @@ export function Editor({ draft, onFinished }: { draft: Draft; onFinished: (sessi
     }
   });
 
-  const tasks = draft.parts.map((p) => taskById(p.taskId));
+  const tasks = draft.parts.map(taskOf);
   const timed = draft.limitSeconds !== null;
   const left = Math.max(0, Math.ceil((end - now) / 1000));
   const spent = spentSeconds(draft, Math.min(now, end));
@@ -192,7 +192,7 @@ export function Editor({ draft, onFinished }: { draft: Draft; onFinished: (sessi
             </small>
           </h2>
           <small>
-            {SOURCES[task.source].label}
+            {task.source ? SOURCES[task.source].label : 'Mon sujet'}
             {task.combination && ` · Combinaison ${task.combination}`}
           </small>
           <p>{task.prompt}</p>
@@ -302,7 +302,7 @@ export function Editor({ draft, onFinished }: { draft: Draft; onFinished: (sessi
 }
 
 /** One line of coaching: what the time spent on this task costs the following ones. */
-function adviceText(draft: Draft, tasks: ReturnType<typeof taskById>[], at: number, left: number): string {
+function adviceText(draft: Draft, tasks: ReturnType<typeof taskOf>[], at: number, left: number): string {
   const { over, untouched, needed } = pacing(draft, tasks, at);
   const names = untouched.flatMap((i) => (tasks[i] ? TASK_LABEL[tasks[i].type] : [])).join(', ');
   if (over > 0 && untouched.length)

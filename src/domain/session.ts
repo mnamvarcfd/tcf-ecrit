@@ -28,7 +28,7 @@ export function newDraft(mode: SessionMode, picked: WritingTask[], now: Date = n
     limitSeconds: mode === 'exam' ? EXAM_SECONDS : limitSeconds,
     active: 0,
     activeSince: now.toISOString(),
-    parts: picked.map((t) => ({ taskId: t.id, text: '', seconds: 0 })),
+    parts: picked.map((t) => ({ taskId: t.id, ...(t.custom && { task: t }), text: '', seconds: 0 })),
   };
 }
 
@@ -73,6 +73,7 @@ export function finishDraft(draft: Draft, tasks: WritingTask[], at: number, time
       id: `${draft.sessionId}-${i + 1}`,
       sessionId: draft.sessionId,
       taskId: task.id,
+      ...(task.custom && { task }),
       type: task.type,
       mode: draft.mode,
       startedAt: draft.startedAt,

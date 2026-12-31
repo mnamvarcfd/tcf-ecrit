@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './ai/settings.ts';
 import { taskById } from './domain/bank.ts';
-import type { Draft, TextRecord } from './domain/types.ts';
+import { parseCustomTask } from './domain/custom.ts';
+import { type Draft, TASK_TYPES, type TextRecord } from './domain/types.ts';
 import { parseTexts, type ReviewPatch } from './domain/validate.ts';
 
 /**
@@ -28,6 +29,11 @@ function read(key: string): unknown {
   }
 }
 
+function validCustom(task: unknown, id: string): boolean {
+  const type = TASK_TYPES.find((t) => t === (task as { type?: unknown } | null | undefined)?.type);
+  return type !== undefined && Array.isArray((task as { documents?: unknown }).documents) && parseCustomTask(task, type, id) !== null;
+}
+
 function parseDraft(raw: unknown): Draft | null {
   const d = raw as Draft | null;
   const valid =
@@ -40,7 +46,10 @@ function parseDraft(raw: unknown): Draft | null {
     Array.isArray(d.parts) &&
     d.parts.length > 0 &&
     // A task removed from the bank cannot be resumed.
-    d.parts.every((p) => typeof p?.taskId === 'string' && typeof p.text === 'string' && typeof p.seconds === 'number' && taskById(p.taskId)) &&
+    d.parts.every(
+      (p) =>
+        typeof p?.taskId === 'string' && typeof p.text === 'string' && typeof p.seconds === 'number' && (validCustom(p.task, p.taskId) || taskById(p.taskId)),
+    ) &&
     Number.isInteger(d.active) &&
     d.active >= 0 &&
     d.active < d.parts.length;

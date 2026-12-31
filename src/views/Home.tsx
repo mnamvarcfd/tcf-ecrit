@@ -7,6 +7,7 @@ import { STORAGE_FAILED, store, useStore } from '../store.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { PageHead } from '../ui/layout.tsx';
 import { toast } from '../ui/toast.tsx';
+import { OwnTopics } from './OwnTopics.tsx';
 
 const WHAT: Record<TaskType, string> = {
   T1: 'Message · 60–120 mots',
@@ -46,6 +47,9 @@ export function HomeView() {
     <>
       <PageHead title="Écrire" lead="Consigne, zone de saisie, chrono et compteur de mots. Rien d’autre, comme le jour de l’examen." />
 
+      <OwnTopics />
+
+      <h2 className="section-title">Sujets proposés</h2>
       <section className="sim">
         <div>
           <strong>Simulation complète</strong>

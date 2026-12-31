@@ -13,7 +13,7 @@ export function reviewPrompt(texts: TextRecord[], tasks: WritingTask[]): string 
     '',
   ];
   for (const t of texts) {
-    const task = tasks.find((x) => x.id === t.taskId);
+    const task = t.task ?? tasks.find((x) => x.id === t.taskId);
     lines.push(`=== textId: ${t.id} · ${TASK_LABEL[t.type]} ===`);
     lines.push(`Consigne : ${task?.prompt ?? '(consigne absente de la banque)'}`);
     task?.documents.forEach((d, i) => {

@@ -297,3 +297,9 @@
   font-weight: 400;
   letter-spacing: 0;
 }
+
+/* Pasted topics keep their line breaks. */
+.exam-task p,
+.exam-task blockquote {
+  white-space: pre-line;
+}
